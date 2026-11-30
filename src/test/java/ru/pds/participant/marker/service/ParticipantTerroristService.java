@@ -1,3 +1,19 @@
+ROLLBACK;
+
+SELECT
+    column_default,
+    is_identity,
+    pg_get_serial_sequence(
+        'qpartparticipant.qpart_paymentdetail',
+        'paymentdetailid'
+    ) AS owned_sequence
+FROM information_schema.columns
+WHERE table_schema = 'qpartparticipant'
+  AND table_name = 'qpart_paymentdetail'
+  AND column_name = 'paymentdetailid';
+
+
+
 BEGIN;
 
 WITH bank_mapping (old_bic, new_bic, new_corr_account, new_bank_name) AS (
