@@ -1,3 +1,103 @@
+BEGIN;
+
+WITH bank_mapping (old_bic, new_bic, new_corr_account, new_bank_name) AS (
+    VALUES
+        ('045655635', '043807606', '30101810300000000606', 'КУРСКОЕ ОТДЕЛЕНИЕ N8596 ПАО СБЕРБАНК'),
+        ('048952615', '047308602', '30101810000000000602', 'УЛЬЯНОВСКОЕ ОТДЕЛЕНИЕ N8588 ПАО СБЕРБАНК'),
+        ('041708602', '047308602', '30101810000000000602', 'УЛЬЯНОВСКОЕ ОТДЕЛЕНИЕ N8588 ПАО СБЕРБАНК'),
+        ('044206604', '040173604', '30101810200000000604', 'АЛТАЙСКОЕ ОТДЕЛЕНИЕ N8644 ПАО СБЕРБАНК'),
+        ('047601637', '049514608', '30101810500000000608', 'АБАКАНСКОЕ ОТДЕЛЕНИЕ N8602 ПАО СБЕРБАНК'),
+        ('046850649', '042007681', '30101810600000000681', 'ЦЕНТРАЛЬНО-ЧЕРНОЗЕМНЫЙ БАНК ПАО СБЕРБАНК'),
+        ('041909644', '044705615', '30101810300000000615', 'МУРМАНСКОЕ ОТДЕЛЕНИЕ N8627 ПАО СБЕРБАНК'),
+        ('049401601', '048073601', '30101810300000000601', 'БАШКИРСКОЕ ОТДЕЛЕНИЕ N8598 ПАО СБЕРБАНК'),
+        ('049706609', '043304609', '30101810500000000609', 'КИРОВСКОЕ ОТДЕЛЕНИЕ N8612 ПАО СБЕРБАНК'),
+        ('042908612', '043304609', '30101810500000000609', 'КИРОВСКОЕ ОТДЕЛЕНИЕ N8612 ПАО СБЕРБАНК'),
+        ('045805602', '044705615', '30101810300000000615', 'МУРМАНСКОЕ ОТДЕЛЕНИЕ N8627 ПАО СБЕРБАНК'),
+        ('046126614', '045402601', '30101810300000000601', 'ОРЛОВСКОЕ ОТДЕЛЕНИЕ №8595 ПАО СБЕРБАНК'),
+        ('046902606', '047102651', '30101810800000000651', 'ЗАПАДНО-СИБИРСКОЕ ОТДЕЛЕНИЕ №8647 ПАО СБЕРБАНК'),
+        ('048602673', '044705615', '30101810300000000615', 'МУРМАНСКОЕ ОТДЕЛЕНИЕ N8627 ПАО СБЕРБАНК'),
+        ('044442607', '042520607', '30101810900000000607', 'БАЙКАЛЬСКИЙ БАНК ПАО СБЕРБАНК'),
+        ('041501601', '045402601', '30101810300000000601', 'ОРЛОВСКОЕ ОТДЕЛЕНИЕ №8595 ПАО СБЕРБАНК')
+),
+archived AS (
+    UPDATE qpartparticipant.qpart_paymentdetail AS pd
+    SET status = 2
+    FROM bank_mapping AS m
+    WHERE pd.status = 1
+      AND (pd.additionalinformation::jsonb ->> 'bic') = m.old_bic
+    RETURNING pd.*, m.new_bic, m.new_corr_account, m.new_bank_name
+),
+inserted AS (
+    INSERT INTO qpartparticipant.qpart_paymentdetail (
+        paymentdetailkind,
+        accountnumber,
+        accountbanknumber,
+        cardsystem,
+        cardnumber,
+        paymentparticipantid,
+        participantid,
+        status,
+        startdate,
+        enddate,
+        serialnumber,
+        additionalinformation,
+        phonenumber,
+        accountbankid,
+        kppcode,
+        accountcurrencyid,
+        walletparticipantid,
+        walletnumber,
+        familystatus,
+        changedate,
+        accounttype
+    )
+    SELECT
+        a.paymentdetailkind,
+        a.accountnumber,
+        a.new_corr_account,
+        a.cardsystem,
+        a.cardnumber,
+        a.paymentparticipantid,
+        a.participantid,
+        1,
+        a.startdate,
+        a.enddate,
+        a.serialnumber,
+        (
+            a.additionalinformation::jsonb
+            || jsonb_build_object(
+                'bic',             a.new_bic,
+                'bankName',        a.new_bank_name,
+                'bankCorrAccount', a.new_corr_account
+            )
+        )::text,
+        a.phonenumber,
+        a.accountbankid,
+        a.kppcode,
+        a.accountcurrencyid,
+        a.walletparticipantid,
+        a.walletnumber,
+        a.familystatus,
+        a.changedate,
+        a.accounttype
+    FROM archived AS a
+    RETURNING paymentdetailid
+)
+SELECT
+    (SELECT count(*) FROM archived) AS archived_count,
+    (SELECT count(*) FROM inserted) AS inserted_count;
+
+ROLLBACK;
+
+
+
+
+
+
+
+
+
+
 
 BEGIN;
 
