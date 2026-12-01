@@ -1,3 +1,213 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "title": "Просроченные заявки TESSA",
+  "width": 730,
+  "autosize": "none",
+  "signals": [
+    {
+      "name": "height",
+      "update": "max(80, 40 + length(data('rows')) * 21)"
+    }
+  ],
+  "data": [
+    {
+      "name": "logs",
+      "url": {
+        "index": "pds-dslog-*",
+        "body": {
+          "size": 0,
+          "query": {
+            "bool": {
+              "filter": [
+                {
+                  "range": {
+                    "@timestamp": {
+                      "lte": "now"
+                    }
+                  }
+                }
+              ],
+              "minimum_should_match": 1,
+              "should": [
+                {
+                  "bool": {
+                    "filter": [
+                      {
+                        "range": {
+                          "@timestamp": {
+                            "%timefilter%": true
+                          }
+                        }
+                      },
+                      {
+                        "match_phrase": {
+                          "service": "qppnpftessaexchangemessage"
+                        }
+                      },
+                      {
+                        "match_phrase": {
+                          "message": "Message received from TESSA"
+                        }
+                      },
+                      {
+                        "match_phrase": {
+                          "message": "paymentsAssignment = UniversalApplicationsDTO"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "bool": {
+                    "filter": [
+                      {
+                        "range": {
+                          "@timestamp": {
+                            "gte": {
+                              "%timefilter%": "min"
+                            },
+                            "lte": {
+                              "%timefilter%": "max",
+                              "shift": -15,
+                              "unit": "minute"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "match_phrase": {
+                          "service": "qppnpfpensionappassignpayments"
+                        }
+                      },
+                      {
+                        "match_phrase": {
+                          "message": "Сообщение успешно обработано и отправлено"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "aggs": {
+            "tessa_events": {
+              "scripted_metric": {
+                "init_script": "state.events = new ArrayList();",
+                "map_script": {
+                  "lang": "painless",
+                  "source": "def src = params['_source'];\nif (src == null || src.message == null || doc['@timestamp'].size() == 0) return;\nboolean received = 'qppnpftessaexchangemessage'.equals(src.service);\nString message = src.message;\nString marker = received ? 'ID_Tessa' : 'Tessa_ID';\nint at = message.indexOf(marker);\nif (at < 0) return;\nString tail = message.substring(at + marker.length()).trim();\nif (!tail.startsWith('=')) return;\ntail = tail.substring(1).trim();\nif (!tail.startsWith(\"'\")) return;\nint end = tail.indexOf(\"'\", 1);\nif (end != 37) return;\nString uuid = tail.substring(1, end).toLowerCase();\nlong timestamp = doc['@timestamp'].value.toInstant().toEpochMilli();\nstate.events.add(['uuid': uuid, 'time': timestamp, 'received': received]);"
+                },
+                "combine_script": "return state.events;",
+                "reduce_script": "def successByUuid = new HashMap();\ndef arrivals = new ArrayList();\n\nfor (def shard : states) {\n  if (shard == null) continue;\n  for (def event : shard) {\n    if (event['received'] == true) {\n      arrivals.add(event);\n    } else {\n      def uuid = event['uuid'];\n      def times = successByUuid.get(uuid);\n      if (times == null) {\n        times = new ArrayList();\n        successByUuid.put(uuid, times);\n      }\n      times.add(event['time']);\n    }\n  }\n}\n\nfor (def arrival : arrivals) {\n  long startedAt = arrival['time'];\n  long deadline = startedAt + 900000L;\n  def earliest = null;\n  def candidates = successByUuid.get(arrival['uuid']);\n  if (candidates != null) {\n    for (def candidate : candidates) {\n      long successAt = candidate;\n      if (successAt >= startedAt && successAt <= deadline &&\n          (earliest == null || successAt < earliest)) {\n        earliest = successAt;\n      }\n    }\n  }\n  arrival.put('processed', earliest);\n}\nreturn arrivals;"
+              }
+            }
+          }
+        }
+      },
+      "format": {
+        "property": "aggregations.tessa_events.value"
+      }
+    },
+    {
+      "name": "rows",
+      "source": "logs",
+      "transform": [
+        {
+          "type": "filter",
+          "expr": "test(regexp('^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'), datum.uuid)"
+        },
+        {
+          "type": "formula",
+          "as": "priority",
+          "expr": "isValid(datum.processed) ? 2 : now() >= datum.time + 900000 ? 0 : 1"
+        },
+        {
+          "type": "formula",
+          "as": "status",
+          "expr": "datum.priority === 0 ? 'Просрочено' : datum.priority === 1 ? 'Ожидает' : 'Успешно'"
+        },
+        {
+          "type": "filter",
+          "expr": "datum.status === 'Просрочено'"
+        },
+        {
+          "type": "window",
+          "sort": {
+            "field": [
+              "priority",
+              "time"
+            ],
+            "order": [
+              "ascending",
+              "descending"
+            ]
+          },
+          "ops": [
+            "row_number"
+          ],
+          "as": [
+            "row"
+          ]
+        }
+      ]
+    }
+  ],
+  "marks": [
+    {
+      "type": "text",
+      "encode": {
+        "update": {
+          "x": {
+            "value": 5
+          },
+          "y": {
+            "value": 16
+          },
+          "fontWeight": {
+            "value": "bold"
+          },
+          "text": {
+            "signal": "length(data('rows')) ? 'Статус   ·   Время получения   ·   UUID   ·   Время успеха' : 'За выбранный период нет просроченных заявок'"
+          }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "from": {
+        "data": "rows"
+      },
+      "encode": {
+        "update": {
+          "x": {
+            "value": 5
+          },
+          "y": {
+            "signal": "18 + datum.row * 21"
+          },
+          "font": {
+            "value": "monospace"
+          },
+          "fontSize": {
+            "value": 12
+          },
+          "fill": {
+            "signal": "datum.priority === 0 ? '#b42318' : '#475467'"
+          },
+          "text": {
+            "signal": "pad(datum.status, 12) + timeFormat(datum.time, '%d.%m %H:%M:%S') + '   ' + datum.uuid + '   ' + (isValid(datum.processed) ? timeFormat(datum.processed, '%d.%m %H:%M:%S') : '—')"
+          }
+        }
+      }
+    }
+  ]
+}
+
+
+
+
+
 package ru.pds.participant.marker.controller;
 
 import jakarta.validation.Valid;
