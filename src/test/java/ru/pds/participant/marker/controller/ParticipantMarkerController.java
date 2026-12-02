@@ -1,3 +1,24 @@
+UPDATE target_table t
+SET
+    firstname  = el.firstname,
+    middlename = el.middlename,
+    lastname   = el.lastname,
+    fullname   = el.fullname,
+    positionid = e.positionid,
+    positionname = p.name
+FROM mdpemp_employeelng el
+JOIN mdpemp_employee e
+    ON e.employeeid = el.employeeid
+LEFT JOIN mdpemp_positionlng p
+    ON p.positionid = e.positionid
+    AND p.locale = 'ru'
+WHERE t.employeeid = el.employeeid
+  AND el.locale = 'ru';
+
+
+
+
+
 {
   "$schema": "https://vega.github.io/schema/vega/v5.json",
   "title": "Просроченные заявки TESSA",
