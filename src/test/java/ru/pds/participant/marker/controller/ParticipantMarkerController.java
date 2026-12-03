@@ -1,3 +1,17 @@
+BEGIN;
+
+UPDATE qcppstatementforpayment.qcpp_pensionreestrcontents
+SET extendedattributesjson = replace(
+    extendedattributesjson,
+    repeat(' ', 2) || 'ПАО СБЕРБАНК',
+    ' ПАО СБЕРБАНК'
+)
+WHERE statementforpaymentid = 4378
+  AND extendedattributesjson LIKE '%' || repeat(' ', 2) || 'ПАО СБЕРБАНК%';
+
+
+
+
 UPDATE target_table t
 SET
     firstname  = el.firstname,
