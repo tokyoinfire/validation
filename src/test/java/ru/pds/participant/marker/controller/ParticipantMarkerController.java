@@ -1,3 +1,25 @@
+SELECT string_agg(
+    format(
+        $sql$
+        SELECT t.ctid::text AS row_location,
+               t.changedate::text AS changedate,
+               %L AS column_name,
+               t.%I::text AS bad_value
+        FROM qapcagentnpf.qagr_agreement t
+        WHERE t.changedate > '2026-12-04T12:10:47.397000'
+          AND t.%I NOT BETWEEN DATE '0001-01-01' AND DATE '9999-12-31'
+        $sql$,
+        column_name, column_name, column_name
+    ),
+    E'\nUNION ALL\n' ORDER BY ordinal_position
+) AS diagnostic_sql
+FROM information_schema.columns
+WHERE table_schema = 'qapcagentnpf'
+  AND table_name = 'qagr_agreement'
+  AND data_type = 'date';
+
+
+
 BEGIN;
 
 UPDATE qcppstatementforpayment.qcpp_pensionreestrcontents
