@@ -1,3 +1,13 @@
+$map = Get-Content '.\qpart\widgets\participant-view-widget\main.js.map' -Raw -Encoding UTF8 | ConvertFrom-Json
+
+for ($i = 0; $i -lt $map.sources.Count; $i++) {
+    $name = $map.sources[$i]
+    if ($map.sourcesContent[$i] -and $name -match '\.(ts|html|scss)$' -and $name -notmatch 'node_modules') {
+        "$i  $name"
+    }
+}
+
+
 SELECT string_agg(
     format(
         $sql$
