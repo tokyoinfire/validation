@@ -1,3 +1,428 @@
+The previous reconstruction is fundamentally incomplete.
+
+Your own report confirms that you replaced complex original
+business logic with simplified CRUD implementations.
+
+The reconstructed application has substantially different UI,
+routing, data loading, architecture and functionality.
+
+Your task is to recover the ORIGINAL application from qpart_old
+with maximum achievable fidelity.
+
+Do not generate an alternative application based on your
+assumptions about its business domain.
+
+IMPORTANT RULES:
+
+- Do not invent business logic.
+- Do not invent UI components.
+- Do not invent API endpoints.
+- Do not generate mock data.
+- Do not hardcode business records.
+- Do not replace complex functionality with simplified CRUD.
+- Do not simplify the original architecture.
+- Do not consider successful compilation proof of restoration.
+- Do not modify qpart_old.
+- Preserve existing user changes.
+- Do not stop after analysis. Implement confirmed corrections.
+
+PHASE 1. SOURCE MAP RECOVERY — HIGHEST PRIORITY
+
+Recursively scan the entire qpart_old directory.
+
+Find ALL:
+- *.js
+- *.js.map
+- *.css
+- *.css.map
+- *.json
+- index.html
+- numbered JavaScript chunks
+- nested widget applications
+
+Write a Node.js script that parses EVERY source map.
+
+Inspect:
+- sources
+- sourcesContent
+- sourceRoot
+- names
+- mappings
+- sections, if present
+
+Extract every available original source file from
+sourcesContent into a separate recovery directory.
+
+Preserve original directory structure and filenames wherever
+possible.
+
+Recover:
+- TypeScript
+- HTML templates
+- SCSS/CSS
+- Angular modules
+- Components
+- Services
+- Interfaces
+- Models
+- Pipes
+- Directives
+- Guards
+- Interceptors
+- Routing configuration
+- Environment configuration
+- Application bootstrap
+- Shared libraries
+
+Separate application sources from third-party dependencies.
+
+Handle duplicate paths safely. Keep conflicting versions
+separately and record their originating bundle.
+
+Do not allow source map paths to write outside the recovery
+directory.
+
+Do not overwrite existing project sources during extraction.
+
+Report exact numbers:
+- Source maps discovered
+- Source maps parsed
+- Source maps containing sourcesContent
+- Original application source files recovered
+- Third-party source files discovered
+- Missing source contents
+- Conflicting source files
+
+Use automated extraction instead of manually reading entire
+minified bundles through the LLM context.
+
+PHASE 2. ORIGINAL ARCHITECTURE RECOVERY
+
+Determine the actual original architecture by inspecting
+recovered sources and compiled artifacts.
+
+Investigate:
+- Angular version
+- PrimeNG version
+- Webpack configuration and runtime
+- Application entry points
+- Angular bootstrap mechanism
+- Lazy-loaded modules
+- Dynamic imports
+- Shared dependencies
+- Custom Angular libraries
+- Angular Elements
+- Module Federation
+- Microfrontend integration
+- External application shell integration
+- Widget registration
+- Runtime configuration
+- External dependency injection
+
+Investigate whether QPART runs inside an external Q.Palette
+application shell.
+
+Determine which functionality belongs to the external shell
+and which functionality belongs to QPART.
+
+Do not assume any architecture without evidence.
+
+PHASE 3. ROUTING AND ENTRY POINTS
+
+The original application was observed at:
+
+/interface/qpartui/qpart-1/participant-list?page=0&size=10
+
+The reconstructed application currently opens:
+
+http://localhost:4200/digital-apps
+
+Determine why.
+
+Inspect all routing and bootstrap files, including:
+
+src/main.ts
+src/app/app.ts
+src/app/app.component.ts
+src/app/app-module.ts
+src/app/app-routing-module.ts
+src/app/app-routing.module.ts
+angular.json
+index.html
+
+There are potentially duplicate or competing routing and
+bootstrap implementations.
+
+Determine which files are actually used at runtime.
+
+Recover the original routes, redirects, route parameters,
+query parameters and navigation behavior.
+
+Separate external shell routing from internal application
+routing.
+
+Restore the participant-list screen as the first fully
+verified functional scenario.
+
+PHASE 4. REMOVE FABRICATED IMPLEMENTATIONS
+
+Audit every existing implementation inside:
+
+src/app/features/
+src/app/widgets/
+src/app/core/
+src/app/shared/
+src/assets/
+public/
+
+Search for:
+- Hardcoded business records
+- Fake application lists
+- Mock services
+- Artificial statistics
+- Static arrays representing backend responses
+- Placeholder components
+- Empty methods
+- TODO implementations
+- Simplified CRUD implementations
+- Observable.of() returning fabricated data
+- setTimeout simulating backend calls
+- Fake success responses
+- Invented API endpoints
+- Components without corresponding original functionality
+
+Specifically investigate the origin of the electronic
+applications dashboard displaying 7 applications and records
+such as ЭЗ-2024-001.
+
+For every implementation determine whether it is supported
+by evidence from qpart_old.
+
+Classify it as:
+
+1. Original recovered source.
+2. Verified reconstruction.
+3. Partially reconstructed.
+4. Fabricated implementation.
+5. External dependency.
+6. Unverified implementation.
+
+Replace fabricated implementations with recovered original
+sources wherever possible.
+
+Do not delete entire directories based on their names.
+Check routing, imports, dynamic registrations, configuration
+references and external consumers first.
+
+PHASE 5. WIDGET ARCHITECTURE
+
+The original application contains directories such as:
+
+widgets/participant-custom-lookup/
+widgets/participant-list-lookup/
+widgets/participant-lookup/
+widgets/participant-payment-detail-lookup/
+widgets/participant-view-widget/
+widgets/participant-widget/
+widgets/participant-widget-with-save/
+
+Discover all additional widgets automatically.
+
+These directories contain their own compiled artifacts,
+including main.js, index.html, polyfills.js, styles.css,
+numbered JavaScript chunks and source maps.
+
+Determine whether these are independent Angular applications,
+custom elements, dynamically loaded applications or another
+integration mechanism.
+
+Recover each widget from its own source maps and bundles.
+
+Determine its:
+- Entry point
+- Bootstrap
+- Public URL
+- Inputs
+- Outputs
+- Events
+- Dependencies
+- API calls
+- Communication with the host application
+- Build configuration
+
+Compare the original architecture with the current
+src/app/widgets and src/app/features directories.
+
+Determine which existing components belong to features,
+which belong to widgets and which were invented.
+
+Restore the original responsibilities and build structure.
+
+Do not blindly move features into widgets.
+
+PHASE 6. RESTORE PARTICIPANT LIST
+
+Recover the complete original participant-list implementation.
+
+The original screen contains:
+
+- Вид
+- Тип
+- Номер
+- Наименование
+- ИНН
+- Дата регистрации/рождения
+- Место регистрации/рождения
+- Теги
+- Состояние
+- Группа участника событий
+- Sorting
+- Pagination
+- Advanced filtering
+- Row actions
+- Status indicators
+- Participant creation
+- Participant editing
+- Participant viewing
+
+Recover the complete implementation from original sources
+and bundles.
+
+Investigate all original services, including:
+
+ParticipantReadsService
+QCustomFieldsService
+DictionaryService
+OptionsReadsService
+
+Find every additional service and dependency used by the
+original participant-list component.
+
+Restore:
+- Actual HTTP requests
+- Request parameters
+- Response mapping
+- Pagination
+- Sorting
+- Filtering
+- Permissions
+- State transitions
+- Dynamic attributes
+- Related entities
+- Error handling
+- Loading indicators
+- Navigation
+- Table actions
+
+The original Network tab shows requests including:
+
+States
+Tags
+ParticipantPa...
+AvailableTran...
+VersionSettin...
+participants
+
+Recover their exact URLs, methods, parameters and execution
+conditions from the original code.
+
+Do not guess truncated endpoint names.
+
+PHASE 7. RESTORE ASSETS AND VISUAL DESIGN
+
+Recursively compare qpart_old/assets with the reconstructed
+assets.
+
+Compare file paths, file contents and checksums.
+
+Restore original static assets wherever applicable.
+
+Investigate:
+- assets/search-box/**/main.json
+- form-settings
+- locale
+- qpartui
+- qdaui
+- qdaui-ui-lib
+- Other original asset directories
+- Translation files
+- Fonts
+- Icons
+- Global styles
+- PrimeNG themes
+- Original component styles
+- CSS variables
+- External shell styles
+
+Recover the actual mechanism responsible for loading these
+resources.
+
+Restore the original visual appearance as closely as possible.
+
+Do not introduce a new visual design.
+
+PHASE 8. BUILD AND VERIFICATION
+
+Build the recovered project.
+
+Verify both the development server and production output.
+
+If browser automation is available, verify:
+- Application bootstrap
+- Participant list navigation
+- Actual HTTP requests
+- Data rendering
+- Filtering
+- Sorting
+- Pagination
+- Participant details
+- Widget initialization
+- Browser console errors
+- Missing resources
+- Failed chunk loading
+
+If the backend is inaccessible, continue recovering the
+original frontend implementation and explicitly identify
+unverified runtime behavior.
+
+Do not replace unavailable backend functionality with mocks
+inside production code.
+
+COMPLETION CRITERIA
+
+The primary objective is functional and architectural
+equivalence with qpart_old.
+
+Successful compilation alone is insufficient.
+
+Maintain RECOVERY_STATUS.md containing:
+
+- Original component or feature
+- Original source or bundle reference
+- Recovered source file
+- Recovery status
+- Missing functionality
+- Verification status
+
+Update this file after every phase so that recovery can
+continue even after context window exhaustion.
+
+Do not mark partially reconstructed features as completed.
+
+Start immediately with automated extraction of ALL source
+maps from qpart_old.
+
+Use the recovered original source code as the authoritative
+reference for all subsequent work.
+
+
+
+
+
+
+
+
+
 
 Исправь восстановленный Angular-проект QPART. В рабочем каталоге есть предыдущая реконструкция и каталог qpart_old с артефактами оригинальной сборки. Найди фактические пути. Оригинал используй для сравнения, изменения вноси в восстановленный проект.
 
