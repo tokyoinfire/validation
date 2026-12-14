@@ -1,3 +1,412 @@
+I have provided a working reference Angular configuration
+from another production microfrontend that successfully
+operates inside the same Q.Palette application container.
+
+The reference file is named example_angular.json.
+
+Find it recursively inside the current project directory.
+
+The current project is qpartui.
+
+Your task is to adapt the existing angular.json of qpartui
+using example_angular.json as the reference architecture.
+
+Do not modify example_angular.json.
+Do not modify qpart_old.
+
+The reference project has a different business domain,
+but uses the same corporate microfrontend infrastructure,
+build mechanism and deployment architecture.
+
+============================================================
+1. ANALYZE THE REFERENCE PROJECT
+============================================================
+
+Read the complete contents of:
+
+- example_angular.json
+- angular.json
+- package.json
+- tsconfig.json
+- tsconfig.app.json
+- src/main.ts
+- webpack.config.js, if present
+
+Also search for optional reference files:
+
+- example_webpack.config.js
+- example_package.json
+
+Compare the configurations field by field.
+
+Identify all differences affecting:
+
+- Angular compilation
+- Webpack runtime
+- Bundle generation
+- Application bootstrap
+- Microfrontend integration
+- Dynamic imports
+- Widget compilation
+- Static assets
+- Styles
+- Development server
+- Production build
+
+Use the working reference project as the primary source
+for infrastructure and build configuration decisions.
+
+============================================================
+2. ADAPT THE CURRENT ANGULAR.JSON
+============================================================
+
+Modify the actual angular.json in the current project.
+
+Preserve the current project identity:
+
+Project name: qpartui
+Source root: src
+Main entry point: src/main.ts
+Output directory: dist/qpartui
+
+Preserve the existing qpart-ui-lib library configuration
+and other required project-specific configurations.
+
+Adapt the reference project's build configuration,
+including:
+
+"builder": "ngx-build-plus:browser"
+
+And the development server:
+
+"builder": "ngx-build-plus:dev-server"
+
+Adapt the following options from the working project
+where supported by the installed versions:
+
+"singleBundle": true,
+"keepStyles": true,
+"bundleStyles": true,
+"commonChunk": false,
+"optimization": false,
+"preserveSymlinks": true,
+"extraWebpackConfig": "webpack.config.js"
+
+Restore the appropriate stylePreprocessorOptions,
+production configuration, development configuration,
+asset configuration and build optimization settings.
+
+Production output must use:
+
+"outputHashing": "none"
+
+The main entry file must have the predictable name main.js.
+
+Ensure all buildTarget references point to qpartui.
+
+For example:
+
+"buildTarget": "qpartui:build:production"
+
+"buildTarget": "qpartui:build:development"
+
+Correct any invalid project references, including
+undefined:build references if present in the example.
+
+Do not copy the reference project's business-specific
+names, paths, identifiers or unrelated configuration.
+
+============================================================
+3. DEPENDENCY COMPATIBILITY
+============================================================
+
+Inspect the installed versions of:
+
+- Angular
+- Angular CLI
+- @angular-devkit/build-angular
+- TypeScript
+- Webpack
+- ngx-build-plus
+- zone.js
+- rxjs
+
+Install a compatible version of ngx-build-plus if missing.
+
+Use the existing npm registry and .npmrc configuration.
+
+Respect the corporate Nexus repository configuration.
+
+Do not change the npm registry to a public registry.
+
+Do not blindly install the latest dependency versions.
+
+Do not perform an unnecessary Angular upgrade or downgrade.
+
+Do not use --force or --legacy-peer-deps to conceal
+dependency incompatibilities.
+
+Verify the actual installed builder schemas and supported
+configuration properties.
+
+Update package.json and package-lock.json consistently.
+
+============================================================
+4. WEBPACK CONFIGURATION
+============================================================
+
+If example_webpack.config.js exists, inspect it and adapt
+its infrastructure configuration for qpartui.
+
+If it does not exist, inspect the original compiled
+qpart_old/main.js and determine the required Webpack
+configuration.
+
+Create or update webpack.config.js as necessary.
+
+Ensure that the generated main.js contains its own
+required Webpack runtime and can start when dynamically
+loaded by Q.Palette.
+
+Investigate the following configuration:
+
+optimization.runtimeChunk = false
+optimization.splitChunks = false
+
+Apply these settings when required by the actual builder
+behavior.
+
+Preserve dynamic imports and correctly resolve lazy chunks.
+
+Avoid Webpack namespace collisions with the parent
+application and other microfrontends.
+
+Verify that the custom Webpack configuration is applied
+during both ng build and ng serve.
+
+Do not manually modify generated JavaScript files.
+
+============================================================
+5. RESTORE WIDGET BUILD CONFIGURATIONS
+============================================================
+
+The reference angular.json contains individual build
+configurations for independent widgets.
+
+The current qpartui project must follow the same principle
+for the original QPART widgets.
+
+Recursively inspect qpart_old/widgets/.
+
+Discover the actual original widget names.
+
+Known examples include:
+
+- participant-custom-lookup
+- participant-list-lookup
+- participant-lookup
+- participant-payment-detail-lookup
+- participant-view-widget
+- participant-widget
+- participant-widget-with-save
+
+For every independently compiled QPART widget, restore
+the corresponding build configuration following the
+reference project's pattern.
+
+Example:
+
+"participant-widget": {
+    "assets": [],
+    "main": "src/app/widgets/participant-widget/main.ts",
+    "tsConfig": "src/app/widgets/participant-widget/tsconfig.app.json",
+    "outputPath": "dist/widgets/participant-widget"
+}
+
+Adapt paths according to the actual project structure
+and original deployment requirements.
+
+Recover missing widget entry points and TypeScript
+configurations from available original source maps
+and compiled artifacts.
+
+Do not create empty widget implementations.
+
+Do not copy unrelated widgets from the reference project.
+
+Do not replace independent widgets with ordinary Angular
+components merely to make compilation succeed.
+
+============================================================
+6. ASSETS AND CORPORATE LIBRARIES
+============================================================
+
+The reference project uses corporate Diasoft dependencies
+and copies their assets during compilation.
+
+Inspect qpart_old/assets/ and determine which corporate
+library assets are actually required by QPART.
+
+Investigate installed @diasoft dependencies.
+
+Restore the required asset mappings using the same
+mechanism as example_angular.json.
+
+Preserve original relative resource paths.
+
+Where original static assets already exist in qpart_old,
+reuse them when appropriate.
+
+Do not invent library dependencies or asset directories.
+
+Do not blindly copy dependencies belonging exclusively
+to the reference project's business functionality.
+
+============================================================
+7. Q.PALETTE INTEGRATION REQUIREMENT
+============================================================
+
+The existing Q.Palette application uses the following
+proxy configuration:
+
+Original resource:
+
+/api/qpartui/qpart/main.js
+
+Local replacement:
+
+http://localhost:4200/main.js
+
+Currently, the generated main.js begins with:
+
+(self["webpackChunkqpartui"] =
+ self["webpackChunkqpartui"] || []).push([[792], {
+
+Browser diagnostics:
+
+window.webpackChunkqpartui?.push === Array.prototype.push
+Result: true
+
+window.webpackChunkqpartui?.length
+Result: 1
+
+The local JavaScript chunk is downloaded successfully,
+but its runtime handler is missing in the host context.
+
+The application remains stuck on an infinite loading
+spinner.
+
+Fix this build and initialization problem.
+
+The local development environment must support testing
+through the existing Q.Palette main.js proxy.
+
+The production build must produce artifacts suitable
+for replacing the QPART files inside an existing
+Q.Palette container.
+
+Preserve the original directory structure and public
+resource paths required by that container.
+
+============================================================
+8. BUILD AND VERIFY
+============================================================
+
+After implementing the configuration changes:
+
+1. Validate angular.json against the installed schemas.
+2. Install required compatible dependencies.
+3. Build the qpartui application in development mode.
+4. Build the qpartui application in production mode.
+5. Verify the generated output directories.
+6. Verify that main.js exists without filename hashing.
+7. Verify that main.js includes the required runtime.
+8. Verify that required dependencies are available.
+9. Verify all restored widget build configurations.
+10. Start the development server on port 4200.
+11. Inspect the actual served http://localhost:4200/main.js.
+12. Compare its initialization mechanism with qpart_old/main.js.
+
+Verify production and development bundles independently.
+
+Add appropriate npm scripts for:
+
+- Local development
+- Production build
+- Individual widget builds
+- Complete build including all recovered widgets
+
+Ensure the complete build produces the directory structure
+required for deployment into the existing Q.Palette container.
+
+============================================================
+9. IMPORTANT RESTRICTIONS
+============================================================
+
+Do not rewrite the entire application.
+
+Do not generate another Angular project.
+
+Do not introduce electronic applications functionality.
+
+Do not generate mock data.
+
+Do not replace existing business logic with simplified CRUD.
+
+Do not copy the reference project's business functionality.
+
+Do not modify the original reference files.
+
+Do not delete existing source code without establishing
+that it is unnecessary.
+
+Do not hide compilation errors by disabling strict checks.
+
+Do not stop after analyzing the differences.
+
+Actually modify the project files, execute the build,
+diagnose errors and fix them.
+
+If full Q.Palette integration cannot be tested locally,
+clearly report which integration checks remain unverified.
+
+============================================================
+10. FINAL REPORT
+============================================================
+
+Provide:
+
+- Complete list of modified files
+- Configuration differences before and after
+- Installed dependency versions
+- Explanation of the original runtime problem
+- Exact commands for local development
+- Exact commands for production build
+- Exact commands for building all widgets
+- Generated deployment directory structure
+- Remaining integration issues
+
+The working example_angular.json is the architectural
+reference for this task.
+
+Start by locating and reading example_angular.json,
+then implement the necessary changes in the current
+qpartui project.
+
+Proceed without requesting confirmation between steps.
+
+
+
+
+
+
+
+
+
+
+
+
+
 You are a senior Angular architect, frontend reverse engineering
 specialist and Webpack integration engineer.
 
