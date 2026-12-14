@@ -1,3 +1,680 @@
+You are a senior Angular architect, frontend reverse engineering
+specialist and Webpack integration engineer.
+
+You are responsible for recovering an existing enterprise
+Angular module from its compiled production artifacts.
+
+The previous reconstruction is incorrect and incomplete.
+It contains fabricated functionality, unrelated business
+features, simplified implementations and an incorrect
+application startup mechanism.
+
+Treat the existing reconstructed source code as untrusted.
+Treat qpart_old as the authoritative reference.
+
+============================================================
+1. EXACT OBJECTIVE
+============================================================
+
+Recover the COMPLETE functional implementation of the
+original "Участники" (Participants) module of QPART.
+
+This is the ONLY business module I need.
+
+I do not need:
+
+- Electronic applications (Электронные заявки)
+- Application processing
+- Insurance applications
+- Application statistics
+- Application dashboards
+- Demo applications
+- Sample business records
+- Additional navigation menus
+- Unrelated CRM functionality
+- A newly designed standalone application
+
+The existing implementation displaying seven electronic
+applications is incorrect.
+
+Exclude unrelated functionality from the active application
+and its build wherever it is not required by Participants.
+
+Preserve shared components, libraries and services required
+by the original Participants functionality.
+
+The scope includes EVERY feature reachable from the original
+Participants module, including nested screens, dialogs,
+forms, operations and dependencies.
+
+Do not reduce this scope to basic CRUD.
+
+============================================================
+2. CRITICAL RUNTIME INTEGRATION REQUIREMENT
+============================================================
+
+QPART operates inside an existing enterprise application
+called Q.Palette.
+
+The parent application already provides an application shell,
+navigation and an authenticated execution environment.
+
+The original Participants screen is available at:
+
+/interface/qpartui/qpart-1/participant-list?page=0&size=10
+
+The parent application provides a built-in proxy mechanism.
+
+The following JavaScript resource is replaced:
+
+/api/qpartui/qpart/main.js
+
+Proxy target:
+
+http://localhost:4200/main.js
+
+The locally built main.js must work when loaded through
+this proxy mechanism inside the existing Q.Palette shell.
+
+This is the PRIMARY execution scenario and acceptance test.
+
+Currently, replacing main.js causes an infinite loading
+spinner and the Participants screen never appears.
+
+Investigate and fix this problem FIRST.
+
+A working standalone application at localhost:4200 does
+not satisfy this requirement.
+
+Do not recreate the parent application shell.
+
+Do not introduce a separate authentication mechanism.
+
+Do not require changes to the existing backend.
+
+Do not require modifications to the parent application
+unless a verified technical limitation makes them necessary.
+
+============================================================
+3. RECOVER THE ORIGINAL INTEGRATION CONTRACT
+============================================================
+
+Before implementing new UI components, inspect the original
+main.js and determine exactly how it integrates with the host.
+
+Investigate:
+
+- Original JavaScript entry point
+- Bootstrap mechanism
+- Angular bootstrap configuration
+- Application initialization
+- Module registration
+- Public exports
+- Global window properties
+- Custom events
+- Custom elements
+- Dynamic component registration
+- Host callbacks
+- Mount and unmount lifecycle
+- Routing registration
+- External dependency injection
+- Shared Angular dependencies
+- Shared services
+- Runtime configuration
+- Webpack runtime
+- Module Federation
+- Single-SPA or custom microfrontend mechanisms
+- Dynamic script loading
+- Application readiness notification
+- Error propagation to the host
+
+Do not assume which integration technology is used.
+
+Determine it from actual evidence in the original artifacts.
+
+Compare the original main.js startup sequence with the
+currently generated main.js startup sequence.
+
+Identify every missing initialization step.
+
+Determine the exact reason why the parent application
+continues displaying the loading spinner.
+
+Inspect asynchronous initialization, unresolved promises,
+missing registrations, failed imports, runtime exceptions
+and missing dependencies.
+
+Never hide the spinner manually to simulate successful
+initialization.
+
+Restore the actual initialization mechanism.
+
+============================================================
+4. SOURCE MAP EXTRACTION AND ORIGINAL SOURCE RECOVERY
+============================================================
+
+Recursively inspect the entire qpart_old directory,
+including all nested widget directories.
+
+Find every:
+
+- main.js
+- runtime.js
+- polyfills.js
+- numbered JavaScript chunk
+- JavaScript source map
+- CSS source map
+- styles.css
+- JSON configuration
+- localization file
+- index.html
+
+Create an automated Node.js extraction script.
+
+Parse all source maps, including sources, sourcesContent,
+sourceRoot, mappings and indexed source map sections.
+
+Extract every available original application source file
+into an isolated recovery directory.
+
+Preserve original directory structures.
+
+Recover available:
+
+- TypeScript sources
+- Angular templates
+- Component styles
+- Services
+- Models
+- Interfaces
+- Modules
+- Routing
+- Directives
+- Pipes
+- Guards
+- Interceptors
+- Shared libraries
+- Bootstrap code
+
+Keep conflicting source versions separately and record
+which compiled artifact each source originated from.
+
+Protect against invalid paths and directory traversal
+during extraction.
+
+If sourcesContent exists, prioritize recovered original code
+over any previously generated implementation.
+
+If source maps are missing or incomplete, analyze compiled
+JavaScript through automated AST parsing, formatting,
+module extraction and dependency tracing.
+
+Use programmatic analysis to avoid wasting context on
+entire minified bundles.
+
+Do not skip files because they are large.
+
+Do not skip functionality because it is complex.
+
+============================================================
+5. WEBPACK CHUNKS AND BUILD COMPATIBILITY
+============================================================
+
+The original application dynamically loads numbered
+JavaScript files.
+
+Observed examples include:
+
+5144.js
+117.js
+6116.js
+
+Additional numbered chunks exist in qpart_old.
+
+Investigate the original Webpack runtime and determine:
+
+- Chunk loading mechanism
+- Chunk dependencies
+- Public path
+- Chunk filename generation
+- Webpack runtime configuration
+- Dynamic import resolution
+- Chunk registration namespace
+- Shared runtime requirements
+- External library requirements
+
+Remember that only main.js is currently replaced through
+the host application proxy.
+
+Determine where the locally generated main.js attempts
+to load its additional JavaScript files from.
+
+Prevent accidental mixing of the original production
+chunks with incompatible newly generated chunks.
+
+Design a compatible development build that works with
+the existing main.js proxy whenever technically possible.
+
+Consider bundling required runtime code and dependencies
+into main.js when compatible with the original host contract.
+
+If additional local chunks are required, configure their
+loading correctly and provide the exact additional proxy
+mappings if unavoidable.
+
+Verify that the development server does not introduce
+incompatible HMR, live reload or runtime dependencies.
+
+Verify compatibility with the actual host script loading
+mechanism, including classic scripts versus ES modules.
+
+Do not blindly change the Angular or Webpack version.
+
+Determine the appropriate versions from original artifacts.
+
+============================================================
+6. COMPLETE PARTICIPANTS FUNCTIONALITY
+============================================================
+
+Recover the original Participants interface with maximum
+visual and behavioral fidelity.
+
+The original screen contains the following functionality.
+
+FILTERS:
+
+- Вид
+- Тип
+- Номер
+- Наименование
+- ИНН
+- Дата регистрации/рождения
+- Место регистрации/рождения
+- Состояние
+- Теги
+- Группа участника событий
+- Search
+- Reset
+- Refresh
+- Advanced filtering
+
+TABLE:
+
+- Row selection
+- Participant icons
+- Вид
+- Тип
+- Номер
+- Наименование
+- ИНН
+- Дата регистрации/рождения
+- Место регистрации/рождения
+- Теги
+- Состояние
+- Status visualization
+- Sorting
+- Server-side pagination where used
+- Page size selection
+- Total record count
+- Row actions
+- Table configuration
+
+OPERATIONS:
+
+- Participant viewing
+- Participant creation
+- Participant editing
+- Additional row actions
+- All dropdown menu actions
+- All original dialogs
+- All original forms
+- All original validations
+- All original lookup components
+- All original state transitions
+- All permission-dependent actions
+
+Investigate and restore every additional functionality
+found in the original Participants implementation.
+
+This includes, wherever present in the original:
+
+- Participant groups
+- Participant relationships
+- Participant business activities
+- Participant business services
+- Participant types
+- Addresses
+- Contacts
+- Documents
+- Payment details
+- Bank details
+- Custom attributes
+- Attachments
+- Tags
+- History
+- Version comparison
+- Related entities
+- Dynamic forms
+- State machine transitions
+- Bulk operations
+- Context menus
+- Nested participant cards
+
+These lists are the starting point for investigation.
+
+The actual original implementation determines the complete
+functional scope.
+
+Do not invent missing business requirements.
+
+Do not limit implementation to features visible in the
+initial screenshot.
+
+============================================================
+7. ORIGINAL BACKEND INTEGRATION
+============================================================
+
+Recover every original backend interaction used by
+the Participants module.
+
+Previously identified services include:
+
+- ParticipantReadsService
+- QCustomFieldsService
+- DictionaryService
+- OptionsReadsService
+
+Discover all other required services automatically.
+
+Recover exact:
+
+- URLs
+- HTTP methods
+- API prefixes
+- Query parameters
+- Request bodies
+- Response structures
+- DTO transformations
+- Pagination parameters
+- Sorting parameters
+- Search parameters
+- Authorization integration
+- HTTP interceptors
+- Error handling
+- Retry behavior where present
+- Request execution conditions
+- RxJS subscriptions and transformations
+
+Observed original network requests include:
+
+- States
+- Tags
+- ParticipantPa...
+- AvailableTran...
+- participant-t...
+- VersionSettin...
+- participants
+- ParticipantKi...
+
+Determine their full names and contracts from the original
+artifacts.
+
+Never invent endpoints based on truncated names.
+
+NEVER introduce:
+
+- Hardcoded business records
+- Fake participant lists
+- Mock production services
+- Fake statistics
+- Randomly generated business data
+- Artificial successful responses
+- Empty placeholder implementations
+- Silent exception swallowing
+- Fake loading delays
+
+All production functionality must use the original backend
+contracts and actual application data.
+
+============================================================
+8. WIDGETS AND ASSETS
+============================================================
+
+Restore every original widget required directly or indirectly
+by the Participants module.
+
+Original widget directories include:
+
+- participant-custom-lookup
+- participant-list-lookup
+- participant-lookup
+- participant-payment-detail-lookup
+- participant-view-widget
+- participant-widget
+- participant-widget-with-save
+
+Inspect each widget's original entry point, source maps,
+dependencies, public interface and integration mechanism.
+
+Determine which widgets are independent applications and
+which are internal Angular components.
+
+Recover their original:
+
+- Inputs
+- Outputs
+- Events
+- Data binding
+- Validation
+- Backend interaction
+- Host communication
+- Lifecycle
+- Visual appearance
+
+Compare qpart_old/assets against current project assets
+recursively using relative paths and file hashes.
+
+Restore required original assets without redesigning them.
+
+Include original:
+
+- Form configurations
+- Search-box configurations
+- Russian translations
+- Dictionary configurations
+- CSS
+- Images
+- Icons
+- Fonts
+- Themes
+- Shared UI resources
+
+Pay special attention to assets/search-box/**/main.json.
+
+Determine how these configuration files are interpreted
+and used by the original application.
+
+Do not replace configuration-driven functionality with
+invented Angular components.
+
+============================================================
+9. VISUAL FIDELITY
+============================================================
+
+The original Participants interface is the visual reference.
+
+Recover original templates, styles, component libraries
+and layout.
+
+Preserve:
+
+- Table density
+- Component dimensions
+- Typography
+- Colors
+- Spacing
+- Icons
+- Column order
+- Filter placement
+- Buttons
+- Dropdowns
+- Status badges
+- Pagination
+- Dialogs
+- Form layouts
+- Responsive behavior
+
+Do not redesign the application.
+
+Do not create a modern alternative UI.
+
+Do not substitute original corporate UI components with
+simplified generic components when the original implementation
+can be recovered.
+
+Identify styles and dependencies supplied by the host.
+
+============================================================
+10. EXECUTION STRATEGY
+============================================================
+
+Work in the following order:
+
+1. Inventory original artifacts and extract source maps.
+2. Recover the original host integration contract.
+3. Fix the infinite loading spinner.
+4. Restore the participant-list route.
+5. Restore original services and backend requests.
+6. Restore the complete participant table.
+7. Restore filters, sorting and pagination.
+8. Restore participant viewing.
+9. Restore participant creation and editing.
+10. Restore all nested forms and widgets.
+11. Restore all remaining original participant operations.
+12. Restore visual fidelity.
+13. Verify the complete integration.
+
+Continue working through all phases automatically.
+
+Do not finish after completing a single phase.
+
+Do not stop after creating a plan or documentation.
+
+Do not ask for confirmation between phases.
+
+Preserve unrelated user modifications.
+
+Keep qpart_old unchanged.
+
+Use small, verifiable implementation steps.
+
+============================================================
+11. PREVENT INCOMPLETE IMPLEMENTATIONS
+============================================================
+
+Create and maintain RECOVERY_STATUS.md.
+
+For every original feature record:
+
+- Feature name
+- Original source or compiled artifact
+- Original component or method
+- Required dependencies
+- Reconstructed source file
+- Implementation status
+- Verification status
+- Remaining differences
+- Blocking dependencies
+
+Use the following statuses:
+
+NOT_STARTED
+IN_PROGRESS
+PARTIALLY_IMPLEMENTED
+IMPLEMENTED_UNVERIFIED
+VERIFIED
+BLOCKED
+
+Never mark a feature VERIFIED without actual verification.
+
+Never mark a simplified implementation as complete.
+
+Never mark the entire task complete while required features
+are missing.
+
+If context becomes limited, save detailed progress,
+remaining work and the next exact implementation step
+in RECOVERY_STATUS.md.
+
+Resume from that file after context compaction.
+
+Complexity, source file size and context consumption are
+not reasons to intentionally discard functionality.
+
+============================================================
+12. ACCEPTANCE CRITERIA
+============================================================
+
+The project must produce maintainable, editable Angular
+source code.
+
+The recovered application must build successfully.
+
+The generated main.js must support integration with
+the existing Q.Palette proxy mechanism.
+
+The original Participants route must initialize correctly.
+
+The infinite loading spinner must be resolved through
+the correct initialization mechanism.
+
+The Participants interface must display actual backend data.
+
+All original participant functionality must be recovered
+to the extent supported by available artifacts.
+
+All reachable participant operations must be accounted for.
+
+The resulting application must preserve original business
+logic and visual behavior.
+
+The active application must contain no unrelated electronic
+application dashboard or fabricated business data.
+
+Do not use the original compiled main.js as a permanent
+replacement for recovered editable source code.
+
+Build success is only one acceptance criterion.
+
+If access to the actual Q.Palette environment is unavailable,
+clearly distinguish locally verified behavior from integration
+behavior that remains unverified.
+
+For operations modifying real backend data, use an authorized
+test environment and test records.
+
+If external dependencies or missing artifacts prevent
+completion, identify the exact missing dependency, affected
+functionality and required corrective action.
+
+Continue implementing all independent functionality.
+
+START NOW.
+
+First analyze the original main.js integration contract,
+source maps and chunk loading mechanism.
+
+Then implement the complete Participants module.
+
+Do not produce another simplified demonstration application.
+
+
+
+
+
+
+
+
 The previous reconstruction is fundamentally incomplete.
 
 Your own report confirms that you replaced complex original
