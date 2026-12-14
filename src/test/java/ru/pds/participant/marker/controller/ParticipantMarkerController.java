@@ -1,3 +1,363 @@
+The previous changes did not solve the problem.
+
+The actual Q.Palette application still displays an
+infinite loading spinner.
+
+The local application at localhost:4200/participants
+displays only the title "Участники" and an empty page.
+
+The reconstruction is still incomplete.
+
+I have inspected your modified angular.json and compared
+it with example_angular.json.
+
+The configurations are still structurally different.
+
+You must now perform a complete infrastructure migration
+using the working reference project as the foundation.
+
+============================================================
+TASK 1. REBUILD ANGULAR.JSON FROM THE WORKING REFERENCE
+============================================================
+
+Use example_angular.json as the BASE TEMPLATE for
+the new angular.json.
+
+Start with a complete copy of example_angular.json
+in memory and adapt it to qpartui.
+
+Do not selectively copy several configuration properties
+into the existing generated angular.json.
+
+Preserve the complete working infrastructure pattern
+of the reference project.
+
+Adapt:
+
+- Project name
+- Source root
+- Output directories
+- Application prefix
+- Build targets
+- Serve targets
+- Webpack configuration
+- Production configuration
+- Development configuration
+- Widget build configurations
+- Widget serve configurations
+- Asset mappings
+- Styles
+- Corporate library resources
+- TypeScript configurations
+- Environment replacements
+
+Replace all reference project identifiers with qpartui
+where appropriate.
+
+Remove unrelated reference business configurations.
+
+Preserve existing qpart-specific infrastructure where
+required by verified dependencies.
+
+Every structural difference from example_angular.json
+must have a technical justification.
+
+============================================================
+TASK 2. RESTORE THE ORIGINAL WIDGET BUILD ARCHITECTURE
+============================================================
+
+The reference project defines widgets inside:
+
+projects.<project>.architect.build.configurations
+
+AND:
+
+projects.<project>.architect.serve.configurations
+
+Implement the same architecture for qpartui.
+
+Recursively inspect qpart_old/widgets/.
+
+For EVERY independently compiled original widget,
+create the corresponding source structure.
+
+Expected pattern:
+
+src/app/widgets/<original-widget-name>/
+    main.ts
+    tsconfig.app.json
+    components/
+    services/
+
+Adapt the internal structure according to recovered
+original sources.
+
+Known original widgets include:
+
+- participant-custom-lookup
+- participant-list-lookup
+- participant-lookup
+- participant-payment-detail-lookup
+- participant-view-widget
+- participant-widget
+- participant-widget-with-save
+
+Discover all additional original widgets automatically.
+
+For each widget create a build configuration matching
+the reference project.
+
+Example:
+
+"participant-widget": {
+    "assets": [],
+    "main": "src/app/widgets/participant-widget/main.ts",
+    "tsConfig": "src/app/widgets/participant-widget/tsconfig.app.json",
+    "outputPath": "dist/widgets/participant-widget"
+}
+
+Create corresponding serve configurations:
+
+"participant-widget": {
+    "buildTarget": "qpartui:build:participant-widget",
+    "extraWebpackConfig": "webpack.config.js"
+}
+
+Follow the actual reference configuration and installed
+builder schemas.
+
+Every referenced file must exist and contain a real
+implementation.
+
+Recover original widget implementations from qpart_old
+source maps and JavaScript bundles.
+
+Do not create empty components or placeholder widgets.
+
+Do not assume that qpart-ui-lib replaces independently
+compiled widgets.
+
+Investigate whether qpart-ui-lib is genuinely required
+by the original application.
+
+Trace its imports and consumers before changing it.
+
+============================================================
+TASK 3. RESTORE MICROFRONTEND INITIALIZATION
+============================================================
+
+Inspect and compare:
+
+- src/main.ts
+- example_main.ts if available
+- webpack.config.js
+- example_webpack.config.js if available
+- example_package.json if available
+- qpart_old/main.js
+- All original source maps
+
+Determine the exact application startup mechanism.
+
+The original module runs inside Q.Palette 7.4.6.
+
+The required proxy configuration is:
+
+/api/qpartui/qpart/main.js
+->
+http://localhost:4200/main.js
+
+The original route is:
+
+/interface/qpartui/qpart-1/participant-list?page=0&size=10
+
+The current implementation uses /participants.
+
+Investigate and restore the original route registration
+and host integration mechanism.
+
+Inspect:
+
+- Angular Elements
+- createCustomElement
+- customElements.define
+- ngDoBootstrap
+- bootstrapModule
+- bootstrapApplication
+- Host-specific registration functions
+- @diasoft libraries
+- Event-based initialization
+- Dynamic module loading
+- Webpack runtime
+- Application mounting
+- Host readiness notifications
+
+Use evidence from the original implementation.
+
+Do not assume that changing the builder alone restores
+microfrontend integration.
+
+Verify that the actual served main.js executes its entry
+point independently inside the host environment.
+
+============================================================
+TASK 4. INVESTIGATE THE EMPTY PARTICIPANTS PAGE
+============================================================
+
+Currently localhost:4200/participants displays only:
+
+"Участники"
+
+The rest of the screen is empty.
+
+Inspect the actual component responsible for this route.
+
+Trace the execution chain:
+
+Router
+-> Component
+-> Template
+-> Child components
+-> Services
+-> HTTP requests
+-> Response mapping
+-> Table rendering
+
+Find the exact reason why the participant table
+is not displayed.
+
+Search for:
+
+- Empty templates
+- Placeholder templates
+- Empty component methods
+- Missing child component registration
+- Missing Angular imports
+- Missing service implementations
+- Missing lifecycle hooks
+- Missing subscriptions
+- Hardcoded empty arrays
+- Conditional rendering that never becomes true
+- Missing host initialization
+- Missing configuration
+- Silently swallowed exceptions
+- Missing corporate UI dependencies
+
+Recover the original participant-list component from
+qpart_old, including its numbered JavaScript chunks
+and source maps.
+
+Pay particular attention to original file 6116.js,
+which was previously identified as containing participant
+list functionality.
+
+Verify this identification through code analysis.
+
+Restore the complete original participant list,
+filters, table, pagination, sorting, actions, dialogs,
+permissions and backend interactions.
+
+A page containing only a heading is a failed result.
+
+============================================================
+TASK 5. VERIFY THE RESULT WITH ACTUAL EXECUTION
+============================================================
+
+Execute the application.
+
+Verify the generated production files.
+
+Verify the actual development server response.
+
+Verify that all original widget configurations compile.
+
+Compare the directory structure of the generated deployment
+artifacts with qpart_old.
+
+Provide a recursive comparison including:
+
+- Missing files
+- Missing widget directories
+- Missing assets
+- Missing entry points
+- Missing runtime dependencies
+- Missing configurations
+
+Different generated chunk identifiers are acceptable
+when their functionality and loading paths are correct.
+
+Verify that the participant-list component is actually
+rendered and its initialization code is executed.
+
+Use browser automation if available.
+
+If the corporate host is inaccessible, provide precise
+diagnostic logging and verification instructions.
+
+============================================================
+STRICT REQUIREMENTS
+============================================================
+
+Do not simplify the original functionality.
+
+Do not generate placeholder implementations.
+
+Do not generate mock records.
+
+Do not implement electronic applications.
+
+Do not invent business functionality.
+
+Do not introduce an alternative application architecture
+without verified technical necessity.
+
+Do not stop after modifying configuration files.
+
+Do not stop after successful compilation.
+
+Do not claim that the original application has been
+restored without verifying its behavior.
+
+Do not modify qpart_old or example files.
+
+Continue implementation until all technically achievable
+requirements are fulfilled.
+
+At the end provide:
+
+1. Exact differences between example_angular.json
+   and the resulting angular.json.
+
+2. Technical justification for every remaining difference.
+
+3. List of recovered original widgets.
+
+4. List of successfully compiled widgets.
+
+5. Exact reason for the infinite loading spinner.
+
+6. Exact reason for the empty Participants page.
+
+7. List of functionality still missing.
+
+8. Exact build and startup commands.
+
+Start immediately. Perform actual implementation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 I have provided a working reference Angular configuration
 from another production microfrontend that successfully
 operates inside the same Q.Palette application container.
