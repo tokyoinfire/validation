@@ -1,3 +1,35 @@
+
+  bootstrap: []
+})
+export class AppModule implements DoBootstrap {
+
+  constructor(
+    private readonly injector: Injector,
+    private readonly router: Router,
+    private readonly applicationRef: ApplicationRef,
+    private readonly primeConfig: PrimeNGConfig
+  ) {
+    this.primeConfig.ripple = true;
+    this.primeConfig.setTranslation(TRANSLATION);
+  }
+
+  ngDoBootstrap(): void {
+    console.log('[QPART] ngDoBootstrap started');
+
+    QWebComponentModule.doBootstrap({
+      injector: this.injector,
+      router: this.router,
+      applicationRef: this.applicationRef,
+      component: AppComponent
+    });
+
+    console.log('[QPART] doBootstrap returned');
+  }
+}
+
+
+
+
 The previous changes did not solve the problem.
 
 The actual Q.Palette application still displays an
