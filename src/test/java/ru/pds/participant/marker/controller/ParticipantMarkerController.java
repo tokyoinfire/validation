@@ -1,3 +1,71 @@
+Найдена ошибка формирования URL запросов к backend.
+
+Сейчас восстановленное приложение отправляет запрос:
+
+GET /qpartparticipant//participants/composite...
+
+Получает 404 и HTML вместо JSON.
+
+В оригинальном рабочем приложении через DevTools
+найден успешный запрос:
+
+GET /api/qpartparticipant/qpartparticipant/participants?page=1&size=1
+
+Status 200 OK
+Content-Type: application/json
+Authorization: Bearer <token>
+Accept-Language: ru
+
+Backend возвращает JSON с массивом content.
+
+Необходимо:
+
+1. Найти все места формирования URL для сервиса
+qpartparticipant.
+
+2. Исправить базовый путь сервиса:
+/api/qpartparticipant/qpartparticipant
+
+3. Изучить оригинальные JS-файлы в qpart_old.
+Найти методы getParticipants и getCompositeParticipants.
+Определить, какой из них действительно используется
+для загрузки основной таблицы participant-list.
+
+4. Сохранить оригинальные endpoint, HTTP-методы,
+параметры пагинации, сортировки и фильтрации.
+
+5. Проверить использование QUrlService и
+QCoreService.config.apiBaseUrl.
+
+6. Восстановить корректное добавление Authorization
+через штатный механизм Q.Palette.
+Не хардкодить JWT и домен стенда.
+
+7. Проверить DTO и привязку полей:
+participantId
+participantName
+participantNumber
+participantTaxCode
+participantKind
+participantBrief
+foundationDate
+foundationPlace
+participantTypeId
+participantStatus
+
+8. Получать данные из response.content.
+Проверить структуру метаданных пагинации.
+
+9. Не изменять работающий bootstrap, angular.json,
+webpack и маршрутизацию приложения.
+
+10. Не создавать mock-данные и не подавлять ошибки.
+
+Внести исправления непосредственно в проект.
+
+
+
+
 <dependencyManagement>
     <dependencies>
 
