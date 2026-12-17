@@ -1,4 +1,654 @@
-  <dependencyManagement>
+You are a senior Angular engineer specializing in reverse
+engineering, Webpack bundles, Angular Ivy, RxJS, PrimeNG
+and enterprise microfrontend architecture.
+
+You are working in autonomous implementation mode.
+
+Your previous attempt FAILED.
+
+The application still displays only one participant,
+pagination is broken, most backend requests are missing,
+and the UI does not match the original application.
+
+Changing TypeScript interfaces did not solve anything.
+
+DO NOT repeat your previous analysis.
+DO NOT assume that the current implementation is correct.
+DO NOT stop after generating documentation.
+DO NOT stop after successful compilation.
+DO NOT provide theoretical recommendations instead of
+implementing fixes.
+
+You have permission to inspect the entire project,
+create local analysis scripts, modify application source
+files, execute builds and run tests.
+
+Continue working autonomously until you have exhausted
+all available investigation and implementation options.
+
+==================================================
+PRIMARY OBJECTIVE
+==================================================
+
+Restore the original QPART Angular microfrontend from
+the compiled application located in qpart_old.
+
+The original compiled application is the primary
+source of truth.
+
+The current src directory is an incomplete reconstruction
+and may contain incorrect assumptions, invented components,
+incorrect DTOs, incorrect services and incomplete logic.
+
+You are allowed to replace incorrectly reconstructed
+implementations with implementations recovered from
+the original application.
+
+Preserve unrelated user changes.
+
+==================================================
+PHASE 1 — COMPLETE PROJECT INVENTORY
+==================================================
+
+Recursively inspect the entire project.
+
+Locate:
+
+- qpart_old
+- all original JavaScript bundles
+- all numeric Webpack chunks
+- all lazy-loaded modules
+- all source maps
+- original CSS files
+- original assets
+- original configuration files
+- HAR files
+- reconstructed Angular source files
+- existing reverse engineering scripts
+- local @diasoft libraries
+- local stub implementations
+- tsconfig path aliases
+
+Print actual file counts and sizes.
+
+Do not assume main.js contains the entire application.
+
+Do not skip large files because they exceed your context
+window. Write local scripts to process them incrementally.
+
+Never modify qpart_old.
+
+==================================================
+PHASE 2 — AUTOMATED SOURCE RECOVERY
+==================================================
+
+Create and execute local analysis scripts.
+
+Use Python, Node.js, TypeScript Compiler API, Babel,
+Acorn or other locally available tools.
+
+Do not depend on external internet access.
+
+Recursively process every .js.map file.
+
+Extract sourcesContent when available.
+
+Reconstruct the original directory structure inside:
+
+reverse_engineering/recovered_sources/
+
+Recover as much original code as possible:
+
+- TypeScript
+- Angular templates
+- SCSS
+- HTML
+- services
+- DTOs
+- routing modules
+- interceptors
+- validators
+- components
+- pipes
+- directives
+
+For JavaScript bundles without source maps:
+
+1. Beautify the original JavaScript.
+2. Identify Webpack module boundaries.
+3. Extract individual Webpack modules.
+4. Identify module dependencies.
+5. Associate module IDs with their exports.
+6. Reconstruct the dependency graph.
+7. Identify lazy-loaded entry points.
+8. Resolve dynamic imports.
+
+Save extracted modules into:
+
+reverse_engineering/webpack_modules/
+
+Do not stop after extraction.
+Use the recovered information to implement fixes.
+
+==================================================
+PHASE 3 — FIND THE ACTUAL ORIGINAL COMPONENT
+==================================================
+
+Locate the original implementation of participant-list.
+
+Search ALL bundles and extracted modules for:
+
+participant-list
+participant-add
+participant-view
+participant-edit
+participants/composite
+getCompositeParticipants
+getParticipants
+participantId
+participantName
+participantNumber
+participantKind
+participantTaxCode
+participantBrief
+participantStatus
+participantTypeId
+participantStateAffiliationList
+foundationDate
+foundationPlace
+qpartparticipant
+
+Also search for Russian UI labels and translation keys.
+
+Pay special attention to numeric chunks previously
+observed in the original application:
+
+5144.js
+117.js
+6116.js
+
+Do not assume these are the only relevant chunks.
+
+Locate Angular Ivy metadata:
+
+ɵcmp
+ɵfac
+ɵmod
+ɵinj
+ɵprov
+ɵɵdefineComponent
+ɵɵdefineInjectable
+ɵɵelementStart
+ɵɵtemplate
+ɵɵproperty
+ɵɵlistener
+
+Recover the original component template, dependencies,
+event handlers, bindings and lifecycle hooks.
+
+Trace the original route configuration to the actual
+component rendered by participant-list.
+
+Identify whether the reconstructed component is really
+equivalent to the original component.
+
+If the current implementation is invented or simplified,
+replace it with an evidence-based reconstruction.
+
+==================================================
+PHASE 4 — COMPLETE BACKEND API DISCOVERY
+==================================================
+
+Do not limit your investigation to the currently
+implemented participants/composite endpoint.
+
+Create and execute a script that scans ALL original
+Webpack modules for:
+
+- HTTP GET
+- HTTP POST
+- HTTP PUT
+- HTTP PATCH
+- HTTP DELETE
+- HttpClient.request
+- QUrlService
+- apiBaseUrl
+- serviceName
+- endpoint fragments
+- dynamically constructed URLs
+- API wrapper services
+
+Find every backend interaction associated with
+the Participants feature.
+
+Include:
+
+- participant list
+- participant composite data
+- participant details
+- participant states
+- participant types
+- participant kinds
+- tags
+- reference dictionaries
+- available transitions
+- permissions
+- version settings
+- addresses
+- documents
+- related participants
+- filters
+- autocomplete
+- lookup services
+- create operations
+- update operations
+
+Only implement operations supported by evidence
+from the original application.
+
+For each discovered endpoint, trace:
+
+1. Original Webpack module ID.
+2. Original service method.
+3. Calling component.
+4. Triggering lifecycle hook or user action.
+5. HTTP method.
+6. URL construction.
+7. Query parameters.
+8. Request DTO.
+9. Response DTO.
+10. Response transformation.
+11. UI binding.
+12. Error handling.
+
+Do not merely produce an endpoint list.
+
+Implement missing services and connect them to the
+correct components and events.
+
+==================================================
+PHASE 5 — HAR ANALYSIS
+==================================================
+
+Locate all HAR files recursively.
+
+Parse them programmatically.
+
+Verify:
+
+- actual number of entries;
+- actual number of business API requests;
+- unique endpoints;
+- HTTP methods;
+- query parameters;
+- response structures;
+- response content array lengths;
+- pagination metadata;
+- initiator stack traces;
+- request execution order.
+
+Check whether the HAR files contain the original
+application or the reconstructed application.
+
+Compare their file hashes and request inventories.
+
+If both HAR files contain the same application,
+explicitly report it and continue reverse engineering
+the original JavaScript.
+
+Do not stop because HAR files are incomplete.
+
+Do not treat matching response structures as proof
+that the business logic is correct.
+
+Never expose authorization tokens, cookies or personal
+data in generated reports or logs.
+
+Never replay captured write operations.
+
+==================================================
+PHASE 6 — INVESTIGATE ALL STUBS AND PLACEHOLDERS
+==================================================
+
+This phase is MANDATORY.
+
+The reconstructed project may contain fake
+implementations created during previous recovery attempts.
+
+Recursively inspect:
+
+- src/stubs/
+- src/app/
+- src/shared/
+- projects/
+- tsconfig.json
+- tsconfig.app.json
+- package.json
+
+Search for:
+
+stub
+mock
+placeholder
+TODO
+FIXME
+temporary
+not implemented
+return of([])
+return of(null)
+return EMPTY
+return {}
+return []
+throw new Error
+catchError
+content[0]
+slice(0, 1)
+take(1)
+Array.find
+hardcoded data
+
+Pay special attention to:
+
+@diasoft/qwm-core-ui-lib
+@diasoft/qpalette-visual
+@diasoft/qpalette-core
+@diasoft/qpalette-urls
+
+Determine which dependencies are real installed libraries
+and which are locally reconstructed stubs.
+
+Inspect actual TypeScript module resolution.
+
+Check whether tsconfig paths redirect real dependencies
+to incomplete local implementations.
+
+For every stub:
+
+- identify its original responsibility;
+- find original implementation in compiled bundles;
+- determine whether it affects runtime behavior;
+- restore missing behavior;
+- replace it with a compatible real dependency
+  if already available locally.
+
+Do not blindly remove stubs without implementing
+their required functionality.
+
+==================================================
+PHASE 7 — FIX THE SINGLE ROW BUG
+==================================================
+
+Current symptoms:
+
+Backend request:
+
+GET /api/qpartparticipant/qpartparticipant/participants/composite?page=0&size=10
+
+HTTP 200.
+
+The UI displays:
+
+Total records: approximately 43000.
+Visible participants: 1.
+Paginator: 0-0 of 0.
+
+This is a critical functional defect.
+
+Trace the complete runtime data flow.
+
+Instrument the application with temporary diagnostic
+logging at EVERY transformation boundary.
+
+Use the prefix [QPART-DEBUG].
+
+Log only counts, object keys and pagination metadata.
+Do not log personal data or authorization headers.
+
+Required diagnostics:
+
+1. Raw HTTP response keys.
+2. Raw response.content.length.
+3. Raw response.totalElements.
+4. Raw response.numberOfElements.
+5. Raw response.size.
+6. Raw response.number.
+7. Array length after service transformation.
+8. Array length after RxJS operators.
+9. Array length after DTO mapping.
+10. Array length inside component subscription.
+11. Array length before assigning table data.
+12. Array length after assigning table data.
+13. Actual p-table value length.
+14. Actual paginator totalRecords.
+15. Actual first and rows values.
+16. Number of rendered data rows.
+17. Runtime exceptions during row rendering.
+
+Check whether data is being overwritten by another
+subscription or initialization method.
+
+Inspect:
+
+- nested composite DTOs;
+- incorrect response unwrapping;
+- content[0];
+- accidental array flattening;
+- incorrect destructuring;
+- duplicate API subscriptions;
+- client-side pagination applied to server-side pages;
+- lazy loading;
+- incorrect dataKey;
+- incorrect trackBy;
+- duplicate or undefined row IDs;
+- incorrect table bindings;
+- incorrect paginator bindings;
+- multiple independent counters;
+- CSS hiding table rows;
+- filters applied by default;
+- virtual scrolling;
+- OnPush change detection;
+- template exceptions;
+- null property access;
+- missing dictionaries;
+- incorrect date formatting;
+- runtime errors in custom pipes.
+
+Do not assume a cause without evidence.
+
+Find exactly where ten records become one record,
+if the backend actually returns ten records.
+
+If the backend itself returns one record, determine
+why by comparing the original request parameters,
+endpoint and headers.
+
+Fix the root cause.
+
+==================================================
+PHASE 8 — RESTORE ORIGINAL UI
+==================================================
+
+The current UI does not match the original.
+
+Original interface contains:
+
+- Blue header "Участники".
+- Filter panel above the table.
+- Add button on the right.
+- Refresh button.
+- Filter controls.
+- Row selection.
+- Participant icons.
+- Sortable columns.
+- Row actions.
+- Pagination.
+- Total record count.
+
+Original columns include:
+
+Вид
+Тип
+Номер
+Наименование
+ИНН
+Дата регистрации/рождения
+Место регистрации/рождения
+Теги
+Состояние
+
+Recover the actual template from original Angular
+compiled templates and original styles.
+
+Do not design your own alternative interface.
+
+Restore original layout, component hierarchy,
+filter behavior, column order and actions.
+
+Check whether styles are embedded in Angular Ivy
+component metadata or loaded separately.
+
+Remember that the Q.Palette host currently loads
+the local application through main.js replacement.
+
+Verify that required styles are actually available
+when running inside the host.
+
+==================================================
+PHASE 9 — FUNCTIONAL VERIFICATION
+==================================================
+
+Run the Angular build.
+
+Run available unit tests.
+
+Create focused regression tests for:
+
+- response mapping;
+- loading ten participants;
+- totalRecords binding;
+- server-side pagination;
+- switching pages;
+- filtering;
+- sorting;
+- empty result handling;
+- nested composite DTO handling.
+
+Use synthetic fixtures matching the confirmed API
+schema for automated tests only.
+
+Do not use synthetic data in production application code.
+
+If browser automation is available, use it to inspect
+the actual rendered DOM, network requests and console.
+
+If the corporate Q.Palette environment cannot be
+accessed, perform all possible local tests and leave
+temporary runtime diagnostics for manual verification.
+
+Do not claim browser verification if it was not performed.
+
+==================================================
+AUTONOMOUS EXECUTION RULES
+==================================================
+
+Work continuously.
+
+Do not ask me whether you should proceed with the
+next phase.
+
+Do not finish after completing only one phase.
+
+Do not repeatedly inspect the same few files.
+
+Do not spend the entire task writing documentation.
+
+Do not explain what you would do.
+Actually execute it.
+
+If one investigation approach fails, use another.
+
+If a file is too large, process it with scripts.
+
+If source maps are missing, analyze compiled modules.
+
+If HAR is incomplete, analyze original bundles.
+
+If a dependency is missing, inspect its original
+compiled implementation.
+
+If a test fails, diagnose it, fix it and rerun it.
+
+If context becomes limited, maintain a concise
+progress file named RESTORATION_PROGRESS.md containing
+completed tasks, discovered evidence and remaining work.
+
+Continue from this file on subsequent iterations.
+
+Preserve the currently working Q.Palette bootstrap,
+proxy integration and existing build configuration
+unless evidence demonstrates that changes are necessary.
+
+Do not modify backend services.
+Do not execute destructive API operations.
+Do not commit or push changes.
+
+==================================================
+FINAL ACCEPTANCE CRITERIA
+==================================================
+
+The task is NOT complete until:
+
+1. The original participant-list implementation
+   has been located or its absence documented
+   with concrete evidence.
+
+2. Original Webpack chunks have been analyzed.
+
+3. All relevant API interactions have been identified
+   to the extent supported by available evidence.
+
+4. Missing initialization logic has been implemented.
+
+5. The single-row issue has been investigated
+   through actual data-flow diagnostics.
+
+6. Pagination counters are consistent.
+
+7. Original UI structure has been restored to the
+   extent supported by recovered code.
+
+8. The application builds successfully.
+
+9. Regression tests have been executed.
+
+10. Remaining limitations are explicitly identified.
+
+Before finishing, execute git diff --stat and inspect
+your actual source code changes.
+
+Your final response must contain:
+
+- Files actually modified.
+- Root causes proven by evidence.
+- Original Webpack modules analyzed.
+- API endpoints discovered.
+- API endpoints implemented.
+- Remaining missing functionality.
+- Build results.
+- Test results.
+- Runtime verification results.
+
+Start now by inventorying the original compiled
+application and inspecting all runtime stubs.
+
+Proceed through every phase without waiting for
+additional confirmation.
+
+
+
+
+
+<dependencyManagement>
         <dependencies>
             <!-- gRPC и Protobuf. Явная запись для транспорта заменяет старое закрепление 1.50.1. -->
             <dependency>
