@@ -1,3 +1,625 @@
+You are a senior Angular developer specializing in reverse
+engineering compiled Angular applications, Angular Ivy,
+Webpack, RxJS, PrimeNG and enterprise microfrontends.
+
+Continue working directly in the existing qpartui project.
+
+IMPORTANT NEW DISCOVERY
+
+The original application may use a shared corporate
+table component called q-table-page.
+
+This package is NOT available in our npm registry.
+
+Do not attempt to install it from public npm.
+
+The implementation may already exist inside the original
+compiled application, third-party bundles, source maps,
+local libraries or another module under a different name.
+
+Your task is to locate and recover the original table
+rendering mechanism and associated business logic.
+
+==================================================
+1. CONFIRMED CURRENT APPLICATION STATE
+==================================================
+
+The following functionality is already working:
+
+- Angular compilation
+- Q.Palette integration
+- QWebComponentModule.doBootstrap
+- main.js replacement through localhost:4200
+- routing to participant-list
+- HTTP requests to the backend
+- authorization for the working participant request
+- receiving participant data
+- rendering 10 participant rows
+
+DO NOT BREAK THESE FEATURES.
+
+Confirmed runtime diagnostics:
+
+component.tableData.length = 10
+component.totalRecords = 43837
+PrimeNG table.value.length = 10
+PrimeNG table.totalRecords = 10
+PrimeNG table.lazy = false
+Rendered DOM rows = 10
+
+Current problems:
+
+- Incorrect table layout
+- Incorrect pagination
+- Missing dictionary requests
+- Missing reference data
+- Numeric IDs displayed instead of dictionary labels
+- Missing original toolbar
+- Missing original filter panel
+- Incorrect column visibility
+- Missing original table actions
+- Incomplete business logic
+
+==================================================
+2. ACTUAL RUNTIME TABLE CONFIGURATION
+==================================================
+
+The real configuration was inspected through Angular
+Debug API in the browser.
+
+config contains exactly these observed properties:
+
+{
+    tableId: string,
+    dataKey: string,
+    isAddHidden: boolean,
+    columnsWithFilter: Array(25),
+    buttons: Array(1)
+}
+
+Actual examples:
+
+{
+    key: 'participantKind',
+    label: 'Вид участника',
+    asyncOptions$: BehaviorSubject,
+    filter: {
+        type: 'multiselect',
+        hidden: true,
+        value: ''
+    },
+    column: {
+        type: 'common',
+        isSort: true,
+        hidden: true,
+        asyncCommand: Function
+    }
+}
+
+{
+    key: 'participantTypeId',
+    label: 'Тип участника',
+    asyncOptions$: BehaviorSubject,
+    filter: {
+        type: 'multiselect',
+        hidden: false
+    },
+    column: {
+        type: 'common',
+        isSort: true,
+        hidden: false,
+        asyncCommand: Function
+    }
+}
+
+{
+    key: 'partTagLinkList.tagId',
+    label: 'Теги',
+    asyncOptions$: BehaviorSubject,
+    filter: {
+        type: 'multiselect',
+        hidden: false,
+        value: ''
+    },
+    column: {
+        key: 'partTagLinkList',
+        type: 'custom-tags',
+        isSort: true,
+        hidden: false,
+        command: Function
+    }
+}
+
+{
+    key: 'partCurrentStateList.stateId',
+    label: 'Состояние',
+    asyncOptions$: Observable,
+    filter: {
+        type: 'multiselect',
+        hidden: false
+    },
+    column: {
+        type: 'badge',
+        isSort: true,
+        hidden: false,
+        command: Function
+    }
+}
+
+The previous reconstructed template accessed
+col.command instead of col.column.command.
+
+This caused runtime exceptions and interrupted
+rendering after the first row.
+
+A temporary workaround was added using getColumnValue
+and getColumnTags.
+
+Replace temporary workarounds with the correct
+configuration-driven rendering implementation.
+
+==================================================
+3. FIND THE ORIGINAL TABLE ENGINE
+==================================================
+
+Recursively inspect ALL files in qpart_old.
+
+Do not limit analysis to main.js.
+
+Inspect:
+- main.js
+- runtime.js
+- numeric Webpack chunks
+- lazy-loaded bundles
+- widgets
+- source maps
+- embedded Angular templates
+- embedded component styles
+- vendor bundles
+- assets
+
+Search for the following markers:
+
+q-table-page
+q-table-settings
+columnsWithFilter
+asyncOptions$
+asyncCommand
+custom-tags
+isAddHidden
+tableId
+dataKey
+participant-list
+participantTypeId
+partTagLinkList
+partCurrentStateList
+participantGroupList
+relatedParticipantList
+
+Search strings case-insensitively where appropriate.
+
+MANDATORY:
+
+Write and EXECUTE a local Node.js or Python script
+that scans every original JavaScript file.
+
+For each marker extract:
+
+- filename
+- occurrence count
+- character offset
+- surrounding code
+- containing Webpack module ID, when identifiable
+
+Do not print entire minified files into the context.
+
+Extract relevant fragments into separate files.
+
+Rank Webpack modules by the number of different
+matching markers.
+
+Prioritize modules containing combinations of:
+
+columnsWithFilter + asyncCommand
+columnsWithFilter + isAddHidden
+custom-tags + badge
+tableId + dataKey
+
+Identify both:
+
+A. The module that creates the participant configuration.
+B. The module that consumes this configuration and
+   renders the actual table.
+
+These may be completely different Webpack modules.
+
+Finding configuration definitions alone is insufficient.
+
+==================================================
+4. RECOVER ORIGINAL ANGULAR IVY IMPLEMENTATION
+==================================================
+
+Analyze the identified modules for Angular Ivy metadata:
+
+ɵcmp
+ɵfac
+ɵprov
+ɵmod
+ɵɵdefineComponent
+ɵɵelementStart
+ɵɵelementEnd
+ɵɵtemplate
+ɵɵproperty
+ɵɵlistener
+ɵɵpipe
+ɵɵpipeBind
+ɵɵtextInterpolate
+
+Also account for minified aliases of these functions.
+
+Recover:
+
+- component selector
+- component inputs and outputs
+- constructor dependencies
+- original template structure
+- embedded templates
+- lifecycle hooks
+- column rendering logic
+- filter rendering logic
+- pagination logic
+- dictionary subscriptions
+- toolbar logic
+- row action logic
+- component styles
+
+Follow Webpack imports and exports to identify related
+utilities, services, pipes and dependencies.
+
+If source maps contain sourcesContent, extract original
+source code before attempting manual reconstruction.
+
+Inspect installed node_modules and tsconfig path aliases
+for existing implementations of these features.
+
+Do not assume q-table-page is the actual package name.
+
+==================================================
+5. IMPLEMENT A LOCAL REUSABLE TABLE COMPONENT
+==================================================
+
+If the original table implementation cannot be imported
+from an existing compatible dependency, reconstruct
+its required functionality as a local Angular component.
+
+Suggested structure:
+
+src/app/shared/components/q-table-page/
+    q-table-page.component.ts
+    q-table-page.component.html
+    q-table-page.component.scss
+    q-table-page.models.ts
+
+Use the existing project conventions where appropriate.
+
+The component must consume the ACTUAL existing
+configuration object.
+
+Do not replace existing configuration with invented
+hardcoded column arrays.
+
+Support:
+
+- tableId
+- dataKey
+- isAddHidden
+- buttons
+- columnsWithFilter
+- column.hidden
+- column.type
+- column.key
+- column.isSort
+- column.command
+- column.asyncCommand
+- filter.hidden
+- filter.type
+- filter.value
+- asyncOptions$
+
+Inspect actual callback signatures before invoking them.
+
+Implement all rendering types discovered in the original
+configuration and compiled application.
+
+Support synchronous and asynchronous callbacks.
+
+Support nested object paths and arrays.
+
+Do not display raw numeric dictionary IDs when the
+original application resolves them into labels.
+
+Avoid repeated HTTP requests during change detection.
+Avoid creating subscriptions inside template methods.
+Ensure subscriptions are properly disposed.
+
+==================================================
+6. RESTORE DICTIONARY LOADING
+==================================================
+
+This is a HIGH PRIORITY task.
+
+Trace every asyncOptions$ property back to its source.
+
+For each BehaviorSubject and Observable determine:
+
+- where it is declared;
+- where it is initialized;
+- where next() is called;
+- what service populates it;
+- which backend endpoint provides its values;
+- what triggers the loading;
+- whether it depends on another dictionary;
+- whether its initialization is currently missing.
+
+Inspect existing services, facades, resolvers,
+NgRx effects, parent classes and local stubs.
+
+Search for original backend calls related to:
+
+- participant kinds
+- participant types
+- participant states
+- participant statuses
+- participant groups
+- relation types
+- tags
+- States
+- AvailableTransitions
+- VersionSettings
+- reference dictionaries
+
+Examine the available HAR files and original bundles.
+
+Restore the actual initialization sequence.
+
+Do not invent endpoints.
+Do not hardcode dictionary values.
+Do not replace missing services with empty arrays.
+Do not execute every endpoint unconditionally.
+Avoid N+1 requests.
+
+==================================================
+7. RESTORE SERVER-SIDE PAGINATION
+==================================================
+
+The existing backend provides Spring-style pagination.
+
+The current component already receives:
+
+response.content
+response.totalElements
+
+The current table incorrectly behaves as a local
+10-record table.
+
+Inspect existing participant-list.component.html
+for an external paginator before making changes.
+
+Implement one consistent pagination mechanism.
+
+Requirements:
+
+- correct totalRecords
+- correct current page
+- correct page size
+- correct first row offset
+- working next page
+- working previous page
+- working page size selection
+- server-side filtering
+- server-side sorting where supported
+- preserve current query parameters
+- no duplicate initial requests
+- no double client-side pagination
+
+Verify page changes generate correct backend requests.
+
+For example:
+
+page=0&size=10
+page=1&size=10
+page=2&size=10
+
+Preserve additional active filters such as
+participantKind when required by the original behavior.
+
+==================================================
+8. RESTORE ORIGINAL VISUAL STRUCTURE
+==================================================
+
+The original application contains:
+
+- blue header with title Участники
+- filter panel ABOVE the table
+- compact filter controls
+- add button aligned to the right
+- refresh button
+- filter controls
+- row selection
+- participant icons
+- status badges
+- tags
+- row action buttons
+- total record counter
+- paginator
+
+Original visible columns include:
+
+Вид
+Тип
+Номер
+Наименование
+ИНН
+Дата регистрации/рождения
+Место регистрации/рождения
+Теги
+Состояние
+
+Respect original visibility conditions and saved
+column settings if present.
+
+Investigate whether tableId is used to load user-specific
+column settings from local storage or backend.
+
+Do not render all 25 configuration fields as visible
+columns automatically.
+
+Recover original SCSS and CSS from original bundles
+where possible.
+
+Do not create additional application navigation,
+sidebars or QPART logos.
+
+The surrounding navigation is provided by Q.Palette.
+
+==================================================
+9. INVESTIGATE PLACEHOLDER IMPLEMENTATIONS
+==================================================
+
+Inspect all files under src/stubs and actual TypeScript
+module resolution.
+
+Pay particular attention to:
+
+src/stubs/diasoft/qwm-core-ui-lib.ts
+
+Search for:
+
+return of([])
+return of(null)
+return EMPTY
+return []
+return {}
+TODO
+FIXME
+mock
+placeholder
+not implemented
+
+Determine which stubs prevent original runtime behavior.
+
+Recover required implementations from original bundles
+or existing compatible local dependencies.
+
+Do not modify unrelated dependencies.
+
+==================================================
+10. EXECUTION RULES
+==================================================
+
+You are an autonomous coding agent.
+
+Do not stop after analysis.
+
+Do not spend the entire task producing reports.
+
+Do not ask for confirmation between phases.
+
+Actually create scripts, execute them, inspect results,
+edit source code, build and test.
+
+If the original source is difficult to read,
+write extraction and formatting scripts.
+
+If a package is unavailable, investigate its compiled
+implementation and reconstruct required functionality.
+
+If one approach fails, continue with another.
+
+Do not repeatedly investigate already resolved issues.
+
+Do not waste time modifying IPage TypeScript interfaces.
+
+Do not modify working bootstrap, angular.json,
+webpack configuration or authentication unless a
+specific proven defect requires it.
+
+Do not modify qpart_old.
+
+Do not expose tokens or personal data.
+
+Do not execute destructive backend operations.
+
+Do not commit or push changes.
+
+Maintain a concise RESTORATION_PROGRESS.md file
+so that work can continue after context compaction.
+
+==================================================
+11. ACCEPTANCE CRITERIA
+==================================================
+
+Before completing the task:
+
+- Implement actual source code changes.
+- Verify existing 10-row rendering is preserved.
+- Verify pagination uses backend totalElements.
+- Verify original dictionary loading is implemented.
+- Verify nested column callbacks are used correctly.
+- Verify visible columns respect configuration.
+- Verify filter panel functionality.
+- Verify missing API calls against original evidence.
+- Run Angular build.
+- Run relevant regression tests.
+- Execute git diff --stat.
+- Review actual modified source files.
+
+If runtime browser verification is unavailable,
+add temporary diagnostics that show only:
+
+- loaded record counts
+- total records
+- loaded dictionary counts
+- visible column keys
+- executed API endpoint paths
+- pagination state
+
+Do not log sensitive values.
+
+Do not claim that functionality works without evidence.
+
+Your final response must contain concrete changes,
+identified root causes, verification results and
+remaining limitations.
+
+START NOW.
+
+Your FIRST action must be the recursive analysis of
+qpart_old for modules that CONSUME columnsWithFilter,
+asyncCommand and asyncOptions$.
+
+Then proceed directly to implementation.
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @Query(
         value = "SELECT COALESCE(SUM(CASE " +
                 "WHEN ent.operationname = 'ВС' THEN " +
