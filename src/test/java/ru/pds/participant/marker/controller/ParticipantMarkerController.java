@@ -1,3 +1,27 @@
+@Query(
+        value = "SELECT COALESCE(SUM(CASE " +
+                "WHEN ent.operationname = 'ВС' THEN " +
+                "CAST(ent.operationparamsoutput ->> 'totalTransferredParticipant' AS NUMERIC) " +
+                "WHEN ent.operationname = 'ЕВ' THEN " +
+                "CAST(ent.operationresult ->> 'paymentAmount' AS NUMERIC) " +
+                "END), 0) " +
+                "FROM qprot_operationprotocol ent " +
+                "WHERE ent.operationname = :operationName " +
+                "AND ( " +
+                "    (ent.operationname = 'ВС' " +
+                "     AND ent.operationresult ->> 'contractNumber' = :fieldValue) " +
+                "    OR " +
+                "    (ent.operationname = 'ЕВ' " +
+                "     AND ent.operationresult ->> 'agreementNumber' = :fieldValue) " +
+                ")",
+        nativeQuery = true
+)
+BigDecimal findSumByAgreementNumberInOperationResultAndOperationName(
+        @Param("fieldValue") String fieldValue,
+        @Param("operationName") String operationName
+);
+
+
 SELECT
     operationname,
     startdate,
