@@ -1,3 +1,20 @@
+SELECT
+    operationname,
+    startdate,
+    operationresult ->> 'agreementNumber' AS agreement_number,
+    operationresult ->> 'accountId' AS account_id,
+    operationresult ->> 'pensionFundAgreementId' AS agreement_id,
+    operationresult ->> 'pensionApplicationId' AS application_id,
+    operationresult ->> 'calculationNumber' AS calculation_number,
+    operationresult ->> 'paymentAmount' AS payment_amount,
+    operationresult ->> 'amountOfFunds' AS amount_of_funds,
+    operationresult
+FROM qapcagentnpf.qprot_operationprotocol
+WHERE operationresult ->> 'agreementNumber'
+      = 'L01-1001-200005708'
+ORDER BY startdate DESC;
+
+
 public ReturnReasonDto getReturnReasonDtoIfOperProtocolExistNew(
         PensionFundAgreementEntity pensionFundAgreement,
         Long accountId) {
