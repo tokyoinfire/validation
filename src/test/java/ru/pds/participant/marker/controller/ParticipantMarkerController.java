@@ -1,3 +1,220 @@
+public ReturnReasonDto getReturnReasonDtoIfOperProtocolExistNew(
+        PensionFundAgreementEntity pensionFundAgreement,
+        Long accountId) {
+
+    Optional<AgreementEntity> agreementEntity =
+            this.agreementCustomRepository.findById(
+                    pensionFundAgreement.getServiceAgreements()
+            );
+
+    if (agreementEntity.isEmpty()) {
+        return null;
+    }
+
+    String agreementNumber = agreementEntity.get().getNumber();
+
+    BigDecimal balance = pensionOperationCustomService
+            .getAccountBalance(
+                    null,
+                    null,
+                    null,
+                    String.valueOf(accountId)
+            )
+            .getSum();
+
+    ReturnReasonDtoList returnReasonDtoList =
+            this.qcppstatementService.getReturnReason();
+
+    BigDecimal redemptionAmount = operationProtocolCustomRepository
+            .findSumByAgreementNumberInOperationResultAndOperationName(
+                    agreementNumber,
+                    "ВС"
+            );
+
+    List<DecisionNpfDTO> decisionList = pensionApPassingPaymentsRestService
+            .getDecisionByPensionFundAgreement(
+                    pensionFundAgreement.getPensionFundAgreementId()
+            );
+
+    Objects.requireNonNull(
+            decisionList,
+            "Не получен список решений на выплату"
+    );
+
+    Objects.requireNonNull(
+            balance,
+            "Не получен баланс счета"
+    );
+
+    log.info("Проверка решений: pensionFundAgreementId={}, accountId={}, " +
+                    "balance={}, redemptionAmount={}, decisionsCount={}",
+            pensionFundAgreement.getPensionFundAgreementId(),
+            accountId,
+            balance,
+            redemptionAmount,
+            decisionList.size());
+
+    // Выплата окончена — возврат
+    boolean declineProcess = decisionList.stream()
+            .map(DecisionNpfDTO::getDecisionStatus)
+            .filter(Objects::nonNull)
+            .anyMatch(STATUSES_FOR_DECLINE_PROCESSING::contains);
+
+    if (declineProcess) {
+        log.info("Найдено решение в статусе Выплата окончена, " +
+                        "pensionFundAgreementId={}",
+                pensionFundAgreement.getPensionFundAgreementId());
+
+        return this.getReturnReasonDto(
+                returnReasonDtoList,
+                "Есть решение на выплату"
+        );
+    }
+
+    // Решений нет либо все решения отозваны,
+    // отменены или имеют статус Отказано
+    boolean canProcess = decisionList.isEmpty()
+            || decisionList.stream()
+                    .map(DecisionNpfDTO::getDecisionStatus)
+                    .allMatch(status -> status != null
+                            && STATUSES_FOR_CONTINUE_PROCESSING.contains(status));
+
+    if (canProcess) {
+        log.info("Проверка расчетов ВС: accountId={}, " +
+                        "redemptionAmount={}, balance={}",
+                accountId,
+                redemptionAmount,
+                balance);
+
+        if (redemptionAmount != null
+                && redemptionAmount.signum() > 0
+                && redemptionAmount.compareTo(balance) == 0) {
+
+            return this.getReturnReasonDto(
+                    returnReasonDtoList,
+                    "Найден расчет выкупной суммы"
+            );
+        }
+
+        return null;
+    }
+
+    // Положительные решения в статусах NOT IN (3, 8, 9, 11)
+    List<DecisionNpfDTO> positiveDecisions = decisionList.stream()
+            .filter(d -> d.getDecisionStatus() != null)
+            .filter(d -> !STATUSES_FOR_EV.contains(d.getDecisionStatus()))
+            .collect(Collectors.toList());
+
+    // Отбираем решения ЕВ: основное решение и доплата
+    List<DecisionNpfDTO> evDecisions = positiveDecisions.stream()
+            .filter(d -> d.getKindOfDecision() != null)
+            .filter(d -> EV_DECISION_TYPES.contains(d.getKindOfDecision()))
+            .collect(Collectors.toList());
+
+    // Определяем наличие решений ППВ и СПВ
+    boolean hasPeriodicDecision = positiveDecisions.stream()
+            .map(DecisionNpfDTO::getKindOfDecision)
+            .filter(Objects::nonNull)
+            .anyMatch(PERIODIC_DECISION_TYPES::contains);
+
+    // ППВ, СПВ — продолжаем обработку взноса
+    if (evDecisions.isEmpty() && hasPeriodicDecision) {
+        log.info("Найдено решение ППВ/СПВ, продолжаем обработку, " +
+                        "pensionFundAgreementId={}",
+                pensionFundAgreement.getPensionFundAgreementId());
+
+        return null;
+    }
+
+    if (evDecisions.isEmpty()) {
+        throw new IllegalStateException(
+                "Не удалось определить тип или статус решения по договору "
+                        + pensionFundAgreement.getPensionFundAgreementId()
+        );
+    }
+
+    // Суммируем положительные решения ЕВ
+    BigDecimal evDecisionsSum = evDecisions.stream()
+            .map(DecisionNpfDTO::getPaymentAmount)
+            .map(amount -> Objects.requireNonNull(
+                    amount,
+                    "Не указана сумма решения ЕВ"
+            ))
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+    log.info("Проверка суммы решений ЕВ: accountId={}, " +
+                    "evDecisionsSum={}, balance={}",
+            accountId,
+            evDecisionsSum,
+            balance);
+
+    // Первая проверка TO BE:
+    // сумма положительных решений ЕВ равна остатку на счете
+    if (evDecisionsSum.signum() > 0
+            && evDecisionsSum.compareTo(balance) == 0) {
+
+        log.info("Сумма решений ЕВ равна остатку на счете, " +
+                        "возврат взноса, accountId={}",
+                accountId);
+
+        return this.getReturnReasonDto(
+                returnReasonDtoList,
+                "Есть решение на выплату"
+        );
+    }
+
+    // Если сумма решений не равна остатку,
+    // дополнительно получаем сумму расчетов ЕВ
+    BigDecimal oneTimeAmount = operationProtocolCustomRepository
+            .findSumByAgreementNumberInOperationResultAndOperationName(
+                    agreementNumber,
+                    OP_EV
+            );
+
+    Objects.requireNonNull(
+            oneTimeAmount,
+            "Не получена сумма расчетов ЕВ"
+    );
+
+    BigDecimal totalEvAmount = evDecisionsSum.add(oneTimeAmount);
+
+    log.info("Проверка решений и расчетов ЕВ: accountId={}, " +
+                    "evDecisionsSum={}, oneTimeAmount={}, " +
+                    "totalEvAmount={}, balance={}",
+            accountId,
+            evDecisionsSum,
+            oneTimeAmount,
+            totalEvAmount,
+            balance);
+
+    // Вторая проверка TO BE:
+    // сумма положительных решений и расчетов ЕВ
+    // равна остатку на счете
+    if (totalEvAmount.signum() > 0
+            && totalEvAmount.compareTo(balance) == 0) {
+
+        log.info("Сумма решений и расчетов ЕВ равна остатку " +
+                        "на счете, возврат взноса, accountId={}",
+                accountId);
+
+        return this.getReturnReasonDto(
+                returnReasonDtoList,
+                "Найден расчет единовременной выплаты"
+        );
+    }
+
+    // Проверка пройдена, продолжаем обработку взноса
+    log.info("Проверка наличия расчетов пройдена успешно, " +
+                    "pensionFundAgreementId={}, accountId={}",
+            pensionFundAgreement.getPensionFundAgreementId(),
+            accountId);
+
+    return null;
+}
+
+
+
+
 You are a senior Angular engineer specializing in reverse
 engineering, Webpack bundles, Angular Ivy, RxJS, PrimeNG
 and enterprise microfrontend architecture.
